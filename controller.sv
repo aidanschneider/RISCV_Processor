@@ -25,7 +25,7 @@ logic branch, pcupdate;
 logic[1:0] aluop;
 
 // defining enums for each state of the controller FSM
-typedef enum logic[3:0] {FETCH, DECODE, EXECUTER, ALUWB, MEMADR, EXECUTEI, JAL, BEQ, MEMREAD, MEMWRITE, MEMWB, LUI} statetype;
+typedef enum logic[3:0] {FETCH, FETCH2, DECODE, EXECUTER, ALUWB, MEMADR, EXECUTEI, JAL, BEQ, MEMREAD, MEMWAIT, MEMWRITE, MEMWB, LUI} statetype;
 // declaring statetypes to keep track of current and next state
 statetype state, nextstate;
 
@@ -42,7 +42,8 @@ end
 always_comb begin
     case(state)
         // next step after fetching instruction is always decoding
-        FETCH: nextstate = DECODE;
+        FETCH: nextstate = FETCH2;
+        FETCH2: nextstate = DECODE;
         // next step after decoding determined by opcode
         DECODE: 
             case(op) 
@@ -80,8 +81,9 @@ always_comb begin
                 default: nextstate = FETCH;
             endcase 
         
-        // next step after MEMREAD is MEMWB
-        MEMREAD: nextstate = MEMWB;
+        // The memory read is registered, so capture its result before write-back.
+        MEMREAD: nextstate = MEMWAIT;
+        MEMWAIT: nextstate = MEMWB;
         // next step from EXECUTER, EXECUTEI, and EXECUTER is ALUWB
         EXECUTER: nextstate = ALUWB;
         EXECUTEI: nextstate = ALUWB;
@@ -116,11 +118,11 @@ always_comb begin
 
     case(state)
         FETCH: begin
-            irwrite = 1;
             pcupdate = 1;
             alusrcb = 2'b10;
             resultsrc = 2'b10;
         end
+        FETCH2: irwrite = 1;
         DECODE: begin
             alusrca = 2'b01;
             alusrcb = 2'b01;
@@ -153,7 +155,11 @@ always_comb begin
             adrsrc = 1;
             memwrite = 1;
         end
-        MEMREAD: adrsrc = 1;
+        MEMREAD, MEMWAIT: begin
+            adrsrc = 1;
+            alusrca = 2'b10;
+            alusrcb = 2'b01;
+        end
         MEMWB: begin
             resultsrc = 2'b01;
             regwrite = 1;

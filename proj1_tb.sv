@@ -4,11 +4,13 @@
 module proj1_tb;
 
     logic clk = 0;
+    logic reset_n = 1;
     logic LED, RGB_R, RGB_G, RGB_B;
 
 
     top u0 (
         .clk            (clk), 
+        .reset_n        (reset_n),
         .LED            (LED), 
         .RGB_R          (RGB_R), 
         .RGB_G          (RGB_G), 
@@ -18,6 +20,10 @@ module proj1_tb;
     initial begin
         $dumpfile("proj1.vcd");
         $dumpvars(0, proj1_tb);
+        #1 reset_n = 0;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        reset_n = 1;
         #100000
         $finish;
     end

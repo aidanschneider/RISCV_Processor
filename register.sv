@@ -36,7 +36,7 @@ module register #(
     // Combinatorically determine and output the value of each source register. 
     // Explicitly read out 0 from the zero register.
     assign rs1v = (rs1 == 5'b0) ? 5'b0 : register_memory[rs1];
-    assign rs1v = (rs2 == 5'b0) ? 5'b0 : register_memory[rs1];
+    assign rs2v = (rs2 == 5'b0) ? 5'b0 : register_memory[rs2];
 
     // On each rising clock edge, update the value of the destination register 
     // (if write is enabled)

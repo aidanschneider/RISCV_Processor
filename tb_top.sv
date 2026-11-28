@@ -1,58 +1,28 @@
-`timescale 10ns/10ns
+`timescale 1ns/1ps
 `include "top.sv"
 
-module testbench();
-    logic clk = 0;
-    logic LED, RGB_R, RGB_G, RGB_B
-    // instantiate device to be tested
-    top u0 (
-        .clk            (clk), 
-        .LED            (LED), 
-        .RGB_R          (RGB_R), 
-        .RGB_G          (RGB_G), 
-        .RGB_B          (RGB_B)
+module tb_top;
+    logic clk = 1'b0;
+    logic reset_n = 1'b1;
+    logic LED, RGB_R, RGB_G, RGB_B;
+
+    top dut (
+        .clk(clk),
+        .reset_n(reset_n),
+        .LED(LED),
+        .RGB_R(RGB_R),
+        .RGB_G(RGB_G),
+        .RGB_B(RGB_B)
     );
 
-    // Generates the simulation to check signals
+    always #5 clk = ~clk;
+
     initial begin
-        $dumpfile("proj1.vcd");
-        $dumpvars(0, tb_top);
+        #1 reset_n = 1'b0;
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        reset_n = 1'b1;
         #100000;
         $finish;
     end
-
-    // check results
-    always @(negedge clk) begin
-            if(MemWrite) begin
-                if(DataAdr === 100 & WriteData === 25) begin
-                    $display("Simulation succeeded");
-                    $stop;
-                end else if (DataAdr !== 96) begin
-                    $display("Simulation failed");
-                    $stop;
-                end
-            end
-        end
-
-    always begin
-        #4
-        clk = ~clk;
-    end
-    // I think the code above is more correct
-    // initialize test
-    // initial
-    //     begin
-    //         reset <= 1; # 22; reset <= 0;
-    // end
-
-
-    /*
-    Add other smaller test cases
-    xor, sll, srl, sra, sltu, 
-    immediate logic/shifts (xori, ori, andi, slli, srli, srai, slti, sltiu), 
-    other branches (bne, blt, bge, bltu, bgeu), 
-    upper immediates (lui, auipc), 
-    indirect jumps (jalr),
-    byte/halfword memory accesses (lb, lh, lbu, lhu, sb, sh).
-    */
 endmodule

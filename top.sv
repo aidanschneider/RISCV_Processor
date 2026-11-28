@@ -5,7 +5,8 @@
 `include "controller.sv"
 
 module top (
-    input logic clk, 
+    input logic clk,
+    input logic reset_n,
     output logic LED, 
     output logic RGB_R, 
     output logic RGB_G, 
@@ -34,23 +35,27 @@ module top (
     // Memory module
     logic [31:0] dmem_data_out;
     logic [31:0] imem_data_out;
-    logic reset; // active low
     logic led;
     logic red;
     logic green;
     logic blue;
 
     // Controller module
-    logic zero = 1'b0;
-    logic pcwrite = 1'b0;
+    // logic zero = 1'b0;
+    logic zero;
+    // logic pcwrite = 1'b0;
+    logic pcwrite;
     logic adrsrc;
-    logic memwrite = 1'b0;
-    logic irwrite = 1'b0;
+    // logic memwrite = 1'b0;
+    logic memwrite;
+    // logic irwrite = 1'b0;
+    logic irwrite;
     logic [1:0] resultsrc;
     logic [1:0] alusrca;
     logic [1:0] alusrcb;
     logic [3:0] alucontrol;
-    logic regwrite = 1'b0;
+    // logic regwrite = 1'b0;
+    logic regwrite;
     logic [2:0] immsrc;
 
     // Register file module
@@ -93,7 +98,8 @@ module top (
     */
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
+        // .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
+        .IMEM_INIT_FILE_PREFIX  ("riscvtest_all")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
@@ -103,7 +109,6 @@ module top (
         .imem_address   (pc), 
         .imem_data_out  (imem_data_out), 
         .dmem_data_out  (dmem_data_out), 
-        .reset          (reset), 
         .led            (led), 
         .red            (red), 
         .green          (green), 
@@ -151,7 +156,7 @@ module top (
 
     ) u6 (
     .clk (clk),
-    .reset (reset),
+    .reset (reset_n),
     .op (op),
     .funct3 (funct3),
     .funct7b5 (funct7b5),
@@ -187,14 +192,14 @@ module top (
     */
     always_ff @(posedge clk) begin
         // Program counter register
-        if (!reset) begin
+        if (!reset_n) begin
             pc <= 32'h00001000;
         end else if (pcwrite) begin
-            pc <= result;
+            pc <= (op == 7'b1100111) ? {result[31:1], 1'b0} : result;
         end
         // Instruction register
         if (irwrite) begin
-            old_pc <= pc;
+            old_pc <= pc - 32'd4;
             instruction <= imem_data_out;
         end
         // Data register
