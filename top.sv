@@ -99,7 +99,7 @@ module top (
 
     memory #(
         // .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
-        .IMEM_INIT_FILE_PREFIX  ("riscvtest_all")
+        .IMEM_INIT_FILE_PREFIX  ("led_driver")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 

@@ -4,7 +4,7 @@
 module proj1_tb;
 
     logic clk = 0;
-    logic reset_n = 1;
+    logic SW = 1;
     logic LED, RGB_R, RGB_G, RGB_B;
 
 
