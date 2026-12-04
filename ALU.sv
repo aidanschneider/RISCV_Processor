@@ -33,6 +33,10 @@ module ALU_unit(
             4'b0111: ALU_Result = $signed(A) >>> B[4:0]; // SRA
             4'b1000: ALU_Result = ($signed(A) < $signed(B)) ? 32'd1 : 32'd0; // SLT
             4'b1001: ALU_Result = (A < B) ? 32'd1 : 32'd0; // SLTU
+            4'b1010: ALU_Result = A * B; // MUL (lower 32 bits)
+            // 4'b1011: ALU_Result = ??; // MULH (signed x signed)
+            // 4'b1100: ALU_Result = ??; // MULHSU (signed x unsigned)
+            // 4'b1101: ALU_Result = ??; // MULHU (unsigned x unsigned)
             default: ALU_Result = 32'd0;
         endcase
 
@@ -46,17 +50,19 @@ endmodule
 
 module ALU_Control (
     input  logic [1:0] ALUOp,
-    input  logic       op5,
-    input  logic       funct75,
+    input  logic       op5,      // instruction[5]
+    input  logic       funct75,  // instruction[30]
+    input  logic       funct70,  // instruction[25]
     input  logic [2:0] funct3,
     output logic [3:0] control_out
 );
-
     always_comb begin
-        control_out = 4'b0000; // Default: ADD
+        control_out = 4'b0000;
+
         case (ALUOp)
             // Address calculations and PC + 4
             2'b00: control_out = 4'b0000; // ADD
+
             // Branch comparisons
             2'b01: begin
                 case (funct3)
@@ -70,39 +76,33 @@ module ALU_Control (
                 endcase
             end
 
-            // Decode R-type and I-type ALU instructions
+            // Decode R-type (including RV32M) and I-type ALU instructions
             2'b10: begin
-                case (funct3)
-                    3'b000: begin
-                        // SUB only for register-register SUB.
-                        if (op5 && funct75)
-                            control_out = 4'b0001;
-                        else
-                            control_out = 4'b0000;
-                    end
-
-                    3'b001: control_out = 4'b0101; // SLL
-                    3'b010: control_out = 4'b1000; // SLT
-                    3'b011: control_out = 4'b1001; // SLTU
-                    3'b100: control_out = 4'b0100; // XOR
-
-                    3'b101: begin
-                        if (funct75)
-                            control_out = 4'b0111; // SRA
-                        else
-                            control_out = 4'b0110; // SRL
-                    end
-
-                    3'b110: control_out = 4'b0011; // OR
-                    3'b111: control_out = 4'b0010; // AND
-
-                    default: control_out = 4'b0000;
-                endcase
+                if (op5 && funct70) begin
+                    // RV32M multiply instructions (funct7 = 7'b0000001)
+                    case (funct3)
+                        3'b000: control_out = 4'b1010; // MUL
+                        // 3'b001: control_out = 4'b1011; // MULH
+                        // 3'b010: control_out = 4'b1100; // MULHSU
+                        // 3'b011: control_out = 4'b1101; // MULHU
+                        default: control_out = 4'b0000;
+                    endcase
+                end else begin
+                    case (funct3)
+                        3'b000: control_out = (op5 && funct75) ? 4'b0001 : 4'b0000; // SUB / ADD
+                        3'b001: control_out = 4'b0101; // SLL
+                        3'b010: control_out = 4'b1000; // SLT
+                        3'b011: control_out = 4'b1001; // SLTU
+                        3'b100: control_out = 4'b0100; // XOR
+                        3'b101: control_out = funct75 ? 4'b0111 : 4'b0110; // SRA / SRL
+                        3'b110: control_out = 4'b0011; // OR
+                        3'b111: control_out = 4'b0010; // AND
+                        default: control_out = 4'b0000;
+                    endcase
+                end
             end
 
             default: control_out = 4'b0000;
-
         endcase
     end
-
 endmodule
