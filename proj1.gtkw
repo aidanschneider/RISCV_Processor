@@ -1,0 +1,80 @@
+[*] RISC-V processor report view
+[dumpfile] "/Users/aidanschneider_1/Code/CompArch/RISCV_Processor/proj1.vcd"
+[savefile] "/Users/aidanschneider_1/Code/CompArch/RISCV_Processor/proj1.gtkw"
+[timestart] 0
+@200
+-Where am I in testbench
+@28
+proj1_tb.u0.clk
+@22
+proj1_tb.u0.u6.state[3:0]
+@22
+proj1_tb.u0.pc[31:0]
+@22
+proj1_tb.u0.old_pc[31:0]
+@200
+-Instruction
+@22
+proj1_tb.u0.instruction[31:0]
+@22
+proj1_tb.u0.op[6:0]
+@22
+proj1_tb.u0.funct3[2:0]
+@28
+proj1_tb.u0.funct7b5
+@22
+proj1_tb.u0.rd[4:0]
+@22
+proj1_tb.u0.ImmExt[31:0]
+@200
+-Control outputs
+@28
+proj1_tb.u0.pcwrite
+@28
+proj1_tb.u0.irwrite
+@28
+proj1_tb.u0.regwrite
+@28
+proj1_tb.u0.memwrite
+@28
+proj1_tb.u0.adrsrc
+@22
+proj1_tb.u0.resultsrc[1:0]
+@22
+proj1_tb.u0.alusrca[1:0]
+@22
+proj1_tb.u0.alusrcb[1:0]
+@22
+proj1_tb.u0.immsrc[2:0]
+@22
+proj1_tb.u0.alucontrol[3:0]
+@200
+-ALU and result
+@22
+proj1_tb.u0.SrcA[31:0]
+@22
+proj1_tb.u0.SrcB[31:0]
+@22
+proj1_tb.u0.ALU_Result[31:0]
+@22
+proj1_tb.u0.ALU_Out[31:0]
+@22
+proj1_tb.u0.result[31:0]
+@200
+-Branches
+@28
+proj1_tb.u0.u6.branch
+@28
+proj1_tb.u0.zero
+@28
+proj1_tb.u0.u6.cond
+@200
+-Memory
+@22
+proj1_tb.u0.adr[31:0]
+@22
+proj1_tb.u0.B[31:0]
+@22
+proj1_tb.u0.data[31:0]
+[pattern_trace] 1
+[pattern_trace] 0
