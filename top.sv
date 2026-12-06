@@ -6,7 +6,7 @@
 
 module top (
     input logic clk,
-    input logic reset_n,
+    input logic SW,
     output logic LED, 
     output logic RGB_R, 
     output logic RGB_G, 
@@ -15,7 +15,7 @@ module top (
     /*
     Local Parameters
     */
-    
+
     // Create a numeric code for each color
     localparam [3:0] INIT       = 4'd0;
     localparam [3:0] RED        = 4'd1;
@@ -99,7 +99,7 @@ module top (
 
     memory #(
         // .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
-        .IMEM_INIT_FILE_PREFIX  ("riscvtest_all")
+        .IMEM_INIT_FILE_PREFIX  ("led_driver")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
