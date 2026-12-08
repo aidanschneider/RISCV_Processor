@@ -12,17 +12,46 @@
 // huge switch case in always block
 
 module ALU_unit(
-    input [31:0] A,
-    input [31:0] B,
-    input [3:0] control_in,
+    input logic [31:0] A,
+    input logic [31:0] B,
+    input logic [3:0] control_in,
     output logic [31:0] ALU_Result,
     output logic zero);
 
-    always_comb begin
+    logic [63:0] u_prod;
+    logic        a_is_signed;
+    logic        b_is_signed;
+    logic [31:0] corr_a;
+    logic [31:0] corr_b;
+    logic [31:0] mul_hi;
 
+    assign u_prod = {32'd0, A} * {32'd0, B};
+    assign corr_a = (a_is_signed && A[31]) ? B : 32'd0;
+    assign corr_b = (b_is_signed && B[31]) ? A : 32'd0;
+    assign mul_hi = u_prod[63:32] - corr_a - corr_b;
+
+    always_comb begin
+        a_is_signed = 1'b0;
+        b_is_signed = 1'b0;
         // based on ALU control lines to function table
         // I SAW DIFFERENT THINGS IN DIFFERENT PLACES SO WE HAVE TO MAKE SURE TO BE CONSISTENT
-        case(control_in)
+        case (control_in)
+            4'b1011: begin // MULH (signed A x signed B)
+                a_is_signed = 1'b1;
+                b_is_signed = 1'b1;
+            end
+            4'b1100: begin // MULHSU (signed A x unsigned B)
+                a_is_signed = 1'b1;
+                b_is_signed = 1'b0;
+            end
+            default: begin // MULHU (4'b1101) and non-high-multiply ops
+                a_is_signed = 1'b0;
+                b_is_signed = 1'b0;
+            end
+        endcase
+        
+        
+        case (control_in)
             4'b0000: ALU_Result = A + B; // ADD
             4'b0001: ALU_Result = A - B; // SUB
             4'b0010: ALU_Result = A & B; // AND
@@ -33,10 +62,10 @@ module ALU_unit(
             4'b0111: ALU_Result = $signed(A) >>> B[4:0]; // SRA
             4'b1000: ALU_Result = ($signed(A) < $signed(B)) ? 32'd1 : 32'd0; // SLT
             4'b1001: ALU_Result = (A < B) ? 32'd1 : 32'd0; // SLTU
-            4'b1010: ALU_Result = A * B; // MUL (lower 32 bits)
-            // 4'b1011: ALU_Result = ??; // MULH (signed x signed)
-            // 4'b1100: ALU_Result = ??; // MULHSU (signed x unsigned)
-            // 4'b1101: ALU_Result = ??; // MULHU (unsigned x unsigned)
+            4'b1010: ALU_Result = u_prod[31:0]; // MUL
+            4'b1011: ALU_Result = mul_hi; // MULH
+            4'b1100: ALU_Result = mul_hi; // MULHSU
+            4'b1101: ALU_Result = mul_hi; // MULHU
             default: ALU_Result = 32'd0;
         endcase
 
@@ -78,13 +107,13 @@ module ALU_Control (
 
             // Decode R-type (including RV32M) and I-type ALU instructions
             2'b10: begin
-                if (op5 && funct70) begin
+                if (op5 && funct70 && !funct75) begin
                     // RV32M multiply instructions (funct7 = 7'b0000001)
                     case (funct3)
                         3'b000: control_out = 4'b1010; // MUL
-                        // 3'b001: control_out = 4'b1011; // MULH
-                        // 3'b010: control_out = 4'b1100; // MULHSU
-                        // 3'b011: control_out = 4'b1101; // MULHU
+                        3'b001: control_out = 4'b1011; // MULH
+                        3'b010: control_out = 4'b1100; // MULHSU
+                        3'b011: control_out = 4'b1101; // MULHU
                         default: control_out = 4'b0000;
                     endcase
                 end else begin
