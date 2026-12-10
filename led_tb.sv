@@ -15,11 +15,17 @@ module led_tb;
         .RGB_G          (RGB_G), 
         .RGB_B          (RGB_B)
     );
+    logic [7:0] duty_r, duty_g, duty_b;
+    logic [31:0] millis;
+    assign duty_r = u0.u1.leds[23:16];
+    assign duty_g = u0.u1.leds[15:8];
+    assign duty_b = u0.u1.leds[7:0];
+    assign millis = u0.u1.millis;
 
     initial begin
-        $dumpfile("led.vcd");
-        $dumpvars(0, led_tb);
-        #2000000
+        $dumpfile("led_wheel.vcd");
+        $dumpvars(0, duty_r, duty_g, duty_b, millis);
+        #250000000 
         $finish;
     end
 
