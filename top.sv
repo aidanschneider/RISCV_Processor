@@ -77,6 +77,7 @@ module top (
     logic [4:0] rd;
     logic op5; // op code bit 5
     logic funct7b5; // func7 bit 5
+    logic funct70; // instruction[25]
     logic [2:0] funct3;
 
     // registers + muxes
@@ -160,6 +161,7 @@ module top (
     .op (op),
     .funct3 (funct3),
     .funct7b5 (funct7b5),
+    .funct70 (funct70),
     .zero (zero),
     // outputs
     .pcwrite (pcwrite),
@@ -184,6 +186,7 @@ module top (
     assign rs1 = instruction[19:15];
     assign rs2 = instruction[24:20];
     assign funct7b5 = instruction[30];
+    assign funct70 = instruction[25];
     assign op5 = instruction[5];
 
 
