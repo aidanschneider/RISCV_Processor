@@ -7,6 +7,7 @@
 module top (
     input logic clk,
     input logic SW,
+    input logic reset_n,
     output logic LED, 
     output logic RGB_R, 
     output logic RGB_G, 
@@ -35,6 +36,7 @@ module top (
     // Memory module
     logic [31:0] dmem_data_out;
     logic [31:0] imem_data_out;
+
     logic led;
     logic red;
     logic green;
@@ -110,6 +112,7 @@ module top (
         .imem_address   (pc), 
         .imem_data_out  (imem_data_out), 
         .dmem_data_out  (dmem_data_out), 
+        //.reset          (reset_n),
         .led            (led), 
         .red            (red), 
         .green          (green), 
