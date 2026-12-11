@@ -1,13 +1,11 @@
 `timescale 1ns/1ps
 
-`include "top.sv"
-
 module testbench;
     logic clk = 1'b0;
     logic reset_n = 1'b1;
     logic LED, RGB_R, RGB_G, RGB_B;
 
-    top dut (
+    top u0 (
         .clk(clk),
         .reset_n(reset_n),
         .LED(LED),

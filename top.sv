@@ -104,7 +104,7 @@ module top (
         // .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
 
         // CHANGE TO ALIGN WITH WHAT TEST YOU WANT TO RUN!
-        .IMEM_INIT_FILE_PREFIX  ("riscvtest_all")
+        .IMEM_INIT_FILE_PREFIX  ("riscvtest_all_mul")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
