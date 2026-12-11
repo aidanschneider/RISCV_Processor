@@ -48,6 +48,27 @@ _start:
     addi  x4, x0, 2
     bne   x3, x4, fail
 
+    # RV32M multiplication instructions.
+    addi  x1, x0, 10
+    addi  x2, x0, 3
+    mul   x3, x1, x2          # 10 * 3 = 30
+    addi  x4, x0, 30
+    bne   x3, x4, fail
+
+    addi  x1, x0, -16
+    addi  x2, x0, 2
+    mulh  x3, x1, x2          # (-16 * 2) >> 32 signed = 0xffffffff
+    addi  x4, x0, -1
+    bne   x3, x4, fail
+
+    mulhsu x3, x1, x2         # (-16 * unsigned 2) high = 0xffffffff
+    bne   x3, x4, fail
+
+    addi  x1, x0, -1
+    mulhu x3, x1, x2          # (0xffffffff * 2) >> 32 = 1
+    addi  x4, x0, 1
+    bne   x3, x4, fail
+
     addi  x1, x0, -16
     addi  x2, x0, 2
     sra   x3, x1, x2          # -16 arithmetic-shift-right 2 = -4
